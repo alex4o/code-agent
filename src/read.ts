@@ -3,8 +3,9 @@
 // Agent can extract specific ranges like src/file.ts#L111-124
 
 import { expandGlob } from "jsr:@std/fs@1/expand-glob";
-import { compressFile, extractSymbols } from "./compress.ts";
+import { compressFile, extractSymbols, extractImports } from "./compress.ts";
 import type { CompressOptions, SymbolDef } from "./compress.ts";
+import { dirname, join, normalize } from "jsr:@std/path@1";
 
 export type { SymbolDef } from "./compress.ts";
 
@@ -134,9 +135,86 @@ export async function readCodebase(
 	return files;
 }
 
+// ── Import graph + topological sort ─────────────────────────────────────
+
+const TS_EXTENSIONS = [".ts", ".tsx", ".js", ".jsx"];
+
+/** Resolve a raw import path relative to the importing file, matching against known paths. */
+function resolveImport(fromPath: string, importPath: string, knownPaths: Set<string>): string | null {
+	// Skip non-relative imports (npm packages, jsr:, node:, etc.)
+	if (!importPath.startsWith(".")) return null;
+
+	const dir = dirname(fromPath);
+	const resolved = normalize(join(dir, importPath));
+
+	// Exact match (e.g. "./compress.ts")
+	if (knownPaths.has(resolved)) return resolved;
+
+	// Try adding extensions (e.g. "./compress" → "./compress.ts")
+	for (const ext of TS_EXTENSIONS) {
+		const withExt = resolved + ext;
+		if (knownPaths.has(withExt)) return withExt;
+	}
+
+	// Try index files (e.g. "./components" → "./components/index.ts")
+	for (const ext of TS_EXTENSIONS) {
+		const indexPath = join(resolved, "index" + ext);
+		if (knownPaths.has(indexPath)) return indexPath;
+	}
+
+	return null;
+}
+
+/** Build adjacency list: file → files it imports. */
+function buildImportGraph(files: CompressedFile[]): Map<string, string[]> {
+	const knownPaths = new Set(files.map((f) => f.path));
+	const graph = new Map<string, string[]>();
+
+	for (const file of files) {
+		const rawImports = extractImports(file.original, file.path.endsWith(".tsx"));
+		const deps: string[] = [];
+		for (const imp of rawImports) {
+			const resolved = resolveImport(file.path, imp, knownPaths);
+			if (resolved) deps.push(resolved);
+		}
+		graph.set(file.path, deps);
+	}
+	return graph;
+}
+
+/** Topological sort via DFS post-order. Handles cycles gracefully. */
+function topoSort(files: CompressedFile[], graph: Map<string, string[]>): CompressedFile[] {
+	const fileMap = new Map(files.map((f) => [f.path, f]));
+	const visited = new Set<string>();
+	const order: string[] = [];
+
+	function dfs(path: string) {
+		if (visited.has(path)) return;
+		visited.add(path);
+		// Visit dependencies first
+		for (const dep of graph.get(path) ?? []) {
+			dfs(dep);
+		}
+		order.push(path);
+	}
+
+	for (const file of files) {
+		dfs(file.path);
+	}
+
+	return order.map((p) => fileMap.get(p)!);
+}
+
+/** Reorder files so dependencies come before dependents. */
+export function sortByImports(files: CompressedFile[]): CompressedFile[] {
+	const graph = buildImportGraph(files);
+	return topoSort(files, graph);
+}
+
 /** Build a single context string from compressed files with file headers. */
 export function buildContext(files: CompressedFile[]): string {
-	return files
+	const sorted = sortByImports(files);
+	return sorted
 		.map((f) => `// ${f.path}\n${f.compressed}`)
 		.join("\n\n");
 }

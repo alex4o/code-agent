@@ -350,6 +350,27 @@ export function extractSymbols(source: string, isTsx = false): SymbolDef[] {
 	return symbols;
 }
 
+// ── Import extraction ───────────────────────────────────────────────────
+
+/** Extract raw import paths from source (e.g. "./compress.ts", "react", "@std/fs"). */
+export function extractImports(source: string, isTsx = false): string[] {
+	const parser = isTsx ? tsxParser : tsParser;
+	const tree = parser.parse(source);
+	const root = tree.rootNode as unknown as SyntaxNode;
+	const imports: string[] = [];
+
+	// Imports are always top-level children
+	for (const child of root.children) {
+		if (child.type !== "import_statement") continue;
+		// Find the string node → string_fragment child has the raw path
+		const strNode = child.children.find((c: SyntaxNode) => c.type === "string");
+		if (!strNode) continue;
+		const frag = strNode.children.find((c: SyntaxNode) => c.type === "string_fragment");
+		if (frag) imports.push(frag.text);
+	}
+	return imports;
+}
+
 /** Compress TypeScript/TSX source by removing compiler-only syntax. */
 export function compressSource(source: string, isTsx = false, opts: CompressOptions = {}): string {
 	const parser = isTsx ? tsxParser : tsParser;
