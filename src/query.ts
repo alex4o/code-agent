@@ -33,8 +33,10 @@ function makeGetSourceTool(symbolIndex: SymbolIndex) {
 		}),
 		outputSchema: z.string(),
 		execute: async ({ symbol, file }) => {
+			const fileHint = file ? ` (file: ${file})` : "";
 			const entries = symbolIndex.get(symbol);
 			if (!entries || entries.length === 0) {
+				console.error(`  get_source: "${symbol}"${fileHint} → not found`);
 				return `Symbol "${symbol}" not found in index.`;
 			}
 
@@ -45,6 +47,7 @@ function makeGetSourceTool(symbolIndex: SymbolIndex) {
 
 			if (filtered.length === 0) {
 				const available = entries.map((e) => e.file.path).join(", ");
+				console.error(`  get_source: "${symbol}"${fileHint} → no match (available: ${available})`);
 				return `Symbol "${symbol}" not found in files matching "${file}". Available in: ${available}`;
 			}
 
@@ -55,6 +58,8 @@ function makeGetSourceTool(symbolIndex: SymbolIndex) {
 				const slice = lines.slice(def.startLine - 1, def.endLine).join("\n");
 				parts.push(`// ${f.path}:${def.startLine}-${def.endLine} (${def.kind})\n${slice}`);
 			}
+			const totalLines = filtered.reduce((s, e) => s + (e.def.endLine - e.def.startLine + 1), 0);
+			console.error(`  get_source: "${symbol}"${fileHint} → ${filtered.length} match(es), ${totalLines} lines`);
 			return parts.join("\n\n");
 		},
 	});

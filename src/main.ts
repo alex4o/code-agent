@@ -34,6 +34,11 @@ async function resolveConfig(args: string[], globArg?: string) {
 	return { include, skip, preserve, root };
 }
 
+function elapsed(t0: number): string {
+	const ms = performance.now() - t0;
+	return ms < 1000 ? `${ms.toFixed(0)}ms` : `${(ms / 1000).toFixed(1)}s`;
+}
+
 async function queryCommand(args: string[]) {
 	const glob = args[0];
 	const question = args[1];
@@ -41,9 +46,15 @@ async function queryCommand(args: string[]) {
 
 	const model = getArg(args, "--model");
 	const { include, skip, preserve, root } = await resolveConfig(args, glob);
-	const { context, symbolIndex } = await loadAndCompress(include, root, skip, false, preserve);
 
+	let t0 = performance.now();
+	const { context, symbolIndex } = await loadAndCompress(include, root, skip, false, preserve);
+	console.error(`  Load+compress: ${elapsed(t0)}`);
+
+	t0 = performance.now();
 	const answer = await queryCodebase(context, question, model, symbolIndex);
+	console.error(`  LLM query:     ${elapsed(t0)}`);
+
 	console.log(answer);
 }
 
