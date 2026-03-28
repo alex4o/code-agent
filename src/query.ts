@@ -103,16 +103,13 @@ export async function queryCodebase(
 
 	const result = client.callModel({
 		model,
-		instructions: SYSTEM_PROMPT,
-		input: [
-			{ role: "system", content: `<code>\n${context}\n</code>` },
-			{ role: "user", content: question },
-		],
+		// instructions is stable across calls — system prompt + codebase blob.
+		// Only the user question changes, maximizing cache hit potential.
+		instructions: `${SYSTEM_PROMPT}\n\n<code>\n${context}\n</code>`,
+		input: question,
 		tools: [getSourceTool],
 		parallelToolCalls: true,
 		stopWhen: stepCountIs(5),
-		// Stable key so OpenRouter can cache the prompt across calls.
-		// The codebase blob doesn't change between queries.
 		promptCacheKey: "codebase-context",
 	});
 
