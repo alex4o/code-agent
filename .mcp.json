@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "code-agent": {
+      "command": "deno",
+      "args": ["run", "-A", "src/main.ts", "mcp", "src/**/*.ts"],
+      "env": {
+        "OPENROUTER_API_KEY": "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"
+      }
+    }
+  }
+}

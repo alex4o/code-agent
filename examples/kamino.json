@@ -1,0 +1,25 @@
+{
+  "root": "/home/alex4o/Projects/kamino/kamino-webapp/dev-2.35-okay-octopus",
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx"
+  ],
+  "skip": [
+    "**/vertical-line/**",
+    "**/idl.ts",
+    "**/tokenInfo.ts",
+    "**/geoRestrictedTokens.ts",
+    "**/Terms/index.tsx",
+    "**/Security.tsx",
+    "**/Quiz/constants/common.tsx",
+    "**/WalletModal/constants/index.ts",
+    "**/queryKeys.ts",
+    "**/labels.ts",
+    "**/constants.ts",
+    "**/constants.tsx",
+    "**/constants/index.ts",
+    "**/constants/index.tsx",
+    "**/manage/**"
+  ],
+  "preserve": ["types"]
+}
