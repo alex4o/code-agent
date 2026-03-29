@@ -1,0 +1,15 @@
+{
+  "root": "/path/to/your/project",
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx"
+  ],
+  "skip": [
+    "**/idl.ts",
+    "**/constants.ts",
+    "**/constants.tsx",
+    "**/constants/index.ts",
+    "**/constants/index.tsx"
+  ],
+  "preserve": ["types"]
+}

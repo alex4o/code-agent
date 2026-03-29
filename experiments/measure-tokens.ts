@@ -1,5 +1,5 @@
 // Measure actual token savings from compression — not chars, TOKENS.
-// Usage: deno run -A experiments/measure-tokens.ts --config examples/kamino.json --root /path/to/project
+// Usage: deno run -A experiments/measure-tokens.ts --config examples/project.json --root /path/to/project
 
 import { encode } from "npm:gpt-tokenizer@2.8.1";
 import { loadConfig, loadAndCompress } from "../src/read.ts";

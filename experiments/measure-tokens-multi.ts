@@ -1,5 +1,5 @@
 // Compare token counts across tokenizers: GPT (cl100k_base) vs Anthropic (Claude)
-// Usage: deno run -A experiments/measure-tokens-multi.ts --config examples/kamino.json --root /path/to/project
+// Usage: deno run -A experiments/measure-tokens-multi.ts --config examples/project.json --root /path/to/project
 
 import { encode as gptEncode } from "npm:gpt-tokenizer@2.8.1";
 import { countTokens as claudeCount } from "npm:@anthropic-ai/tokenizer@0.0.4";

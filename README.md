@@ -33,7 +33,7 @@ echo 'OPENROUTER_API_KEY=sk-or-v1-...' > .env
 deno run -A src/main.ts query "src/**/*.ts" "What does this project do?"
 
 # With a config file
-deno run -A src/main.ts query dummy "Where is the auth logic?" --config myproject.json
+deno run -A src/main.ts query dummy "Where is the auth logic?" --config examples/project.json
 
 # Specify model
 deno run -A src/main.ts query "src/**/*.ts" "Find bugs" --model anthropic/claude-sonnet-4
@@ -51,7 +51,7 @@ deno run -A src/main.ts mcp "src/**/*.ts"
 deno run -A src/main.ts mcp "src/**/*.ts" --http --port 3000
 
 # With config
-deno run -A src/main.ts mcp dummy --config myproject.json
+deno run -A src/main.ts mcp dummy --config examples/project.json
 ```
 
 #### Claude Code integration
@@ -63,7 +63,7 @@ Add to `.mcp.json` in your project root:
   "mcpServers": {
     "code-agent": {
       "command": "deno",
-      "args": ["run", "-A", "/path/to/code-agent/src/main.ts", "mcp", "--config", "myproject.json"],
+      "args": ["run", "-A", "/path/to/code-agent/src/main.ts", "mcp", "--config", "examples/project.json"],
       "env": {
         "OPENROUTER_API_KEY": "sk-or-v1-..."
       }
